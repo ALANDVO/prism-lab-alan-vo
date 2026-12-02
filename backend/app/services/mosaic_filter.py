@@ -242,6 +242,12 @@ class MosaicGridFilter:
                 py = center_y + ky * (center_y // grid_h)
                 px = center_x + kx * (center_x // grid_w)
                 
+                # Boundary check: ensure expected position is within frame bounds
+                # Frame height is 2*center_y, width is 2*center_x (center is at frame center)
+                if py < 0 or py >= 2 * center_y or px < 0 or px >= 2 * center_x:
+                    # Expected position outside frame; don't attempt match
+                    continue
+                
                 # Check if there's a peak nearby
                 for py_peak, px_peak in peaks:
                     if abs(py_peak - py) < 3 and abs(px_peak - px) < 3:
