@@ -174,3 +174,34 @@ class TestMosaicMode:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+
+class TestMosaicEdgeCases:
+    """Tests for mosaic filter edge cases."""
+
+    def test_detect_grid_small_frame(self):
+        """Test grid detection on very small frame cannot detect grid."""
+        filter = MosaicGridFilter()
+        # Create a very small frame (smaller than min_grid_size)
+        frame = np.random.randint(0, 255, (10, 10, 3), dtype=np.uint8)
+        result = filter.detect_grid(frame)
+        assert result.has_grid is False
+        assert result.confidence == 0.0
+
+    def test_detect_grid_1x1_frame(self):
+        """Test grid detection on 1x1 frame."""
+        filter = MosaicGridFilter()
+        frame = np.random.randint(0, 255, (1, 1, 3), dtype=np.uint8)
+        result = filter.detect_grid(frame)
+        assert result.has_grid is False
+        assert result.confidence == 0.0
+
+    def test_create_mosaic_filter_small_params(self):
+        """Test factory with very small grid size parameters."""
+        filter = create_mosaic_filter(
+            MosaicMode.SBS_FISHEYE,
+            min_grid_size=1,
+            max_grid_size=2,
+        )
+        assert filter.min_grid_size == 1
+        assert filter.max_grid_size == 2
