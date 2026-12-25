@@ -25,11 +25,8 @@ class GridDetectionResult:
 
 class MosaicGridFilter:
     """
-    Detect and suppress grid pattern artifacts in VR180 mosaic removal.
-    
-    Grid artifacts appear as regular patterns from the mosaic tiling process
-    in VR180 cameras. This filter detects the grid and applies spatial filtering
-    to suppress it while preserving detail in non-mosaic areas.
+…
+
     """
     
     def __init__(
@@ -303,17 +300,11 @@ class MosaicGridFilter:
         h, w = frame.shape[:2]
         
         # Create mask for grid lines only (thin lines, not full spans)
+        # using the detection's grid_regions
         mask = np.zeros((h, w), dtype=np.float32)
-        if detection.grid_spacing:
-            grid_w, grid_h = detection.grid_spacing
-            # Vertical grid lines (2 pixels wide)
-            for x in range(0, w, grid_w):
-                x1, x2 = max(0, x-1), min(w, x+1)
-                mask[:, x1:x2] = 1.0
-            # Horizontal grid lines (2 pixels tall)
-            for y in range(0, h, grid_h):
-                y1, y2 = max(0, y-1), min(h, y+1)
-                mask[y1:y2, :] = 1.0
+        for region in detection.grid_regions:
+            y1, x1, y2, x2 = region
+            mask[y1:y2, x1:x2] = 1.0
         
         # Apply bilateral filter to grid regions to smooth artifacts
         # while preserving edges in non-grid areas
