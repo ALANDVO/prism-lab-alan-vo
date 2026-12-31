@@ -26,9 +26,8 @@ class GridDetectionResult:
 class MosaicGridFilter:
     """
 …
-
     """
-    
+
     def __init__(
         self,
         grid_threshold: float = 0.3,
@@ -90,7 +89,7 @@ class MosaicGridFilter:
             return GridDetectionResult(has_grid=False, confidence=0.0)
         
         # Calculate confidence based on peak regularity
-        confidence = self._calculate_confidence(peak_coords, spacing, center_y, center_x)
+        confidence = self._calculate_confidence(peak_coords, spacing, center_y, center_x, h, w)
         
         if confidence < self.grid_threshold:
             return GridDetectionResult(has_grid=False, confidence=confidence)
@@ -223,7 +222,9 @@ class MosaicGridFilter:
         peaks: List[Tuple[int, int]],
         spacing: Tuple[int, int],
         center_y: int,
-        center_x: int
+        center_x: int,
+        h: int,
+        w: int
     ) -> float:
         """Calculate confidence score for grid detection."""
         grid_w, grid_h = spacing
@@ -240,8 +241,7 @@ class MosaicGridFilter:
                 px = center_x + kx * (center_x // grid_w)
                 
                 # Boundary check: ensure expected position is within frame bounds
-                # Frame height is 2*center_y, width is 2*center_x (center is at frame center)
-                if py < 0 or py >= 2 * center_y or px < 0 or px >= 2 * center_x:
+                if py < 0 or py >= h or px < 0 or px >= w:
                     # Expected position outside frame; don't attempt match
                     continue
                 
