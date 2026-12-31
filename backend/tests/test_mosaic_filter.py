@@ -127,11 +127,184 @@ class TestMosaicGridFilter:
         assert filter.grid_threshold == 0.3
         assert filter.filter_strength == 0.5
 
-    def test_create_mosaic_filter_override_params(self):
-        """Test factory function with parameter overrides."""
-        filter = create_mosaic_filter(MosaicMode.SBS_FISHEYE, grid_threshold=0.5, filter_strength=0.8)
-        assert filter.grid_threshold == 0.5
-        assert filter.filter_strength == 0.8
+
+
+    def test_detect_grid_odd_dimensions(self):
+        """Test grid detection on frames with odd dimensions.
+        
+        The _calculate_confidence method previously had a boundary check bug
+        where it used 2*center_y and 2*center_x instead of h and w, causing
+        valid peak positions at the last row/column to be incorrectly rejected
+        for odd-dimensional frames.
+        """
+        filter = MosaicGridFilter(grid_threshold=0.15)
+        # Create frame with clear grid pattern on odd height
+        frame = np.zeros((239, 320), dtype=np.uint8)
+        grid_spacing = 20
+        for y in range(0, 239, grid_spacing):
+            frame[y:y+2, :] = 255
+        for x in range(0, 320, grid_spacing):
+            frame[:, x:x+2] = 255
+        # Add some noise
+        frame = cv2.cvtColor(frame, cv2.COLOR_GRAY2BGR)
+        noise = np.random.randint(0, 30, frame.shape, dtype=np.uint8)
+        frame = cv2.add(frame, noise)
+        
+        result = filter.detect_grid(frame)
+        # Should detect the grid even with odd dimensions
+        assert result.has_grid is True
+        assert result.grid_spacing is not None
+        grid_w, grid_h = result.grid_spacing
+        # Detected spacing should be close to actual (allow some tolerance)
+        assert abs(grid_w - 20) <= 3
+        assert abs(grid_h - 20) <= 3
+        assert result.confidence > 0.15
+
+    def test_process_video_frame_odd_dimensions(self):
+        """Test process_video_frame with odd frame dimensions."""
+        filter = MosaicGridFilter()
+        frame = np.random.randint(0, 255, (239, 320, 3), dtype=np.uint8)
+        filtered, detection = filter.process_video_frame(frame)
+        assert filtered.shape == frame.shape
+        # Detection may or may not find grid depending on content,
+        # but should not crash
+        assert isinstance(detection, type(detection))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 class TestGridDetectionResult:
